@@ -3,7 +3,7 @@
     python check_final.py QM640_Final_Report_DRAFT.docx
 
 Checks (rubric points in brackets):
-  abstract       300-350 words and a single paragraph                         [2 + 2]
+  abstract       300-350 words; one paragraph or the four structured parts                         [2 + 2]
   placeholders   highlighted [placeholders] left in the document
   tables/figures numbered 1..n without gaps, each called out in the text      [7, formatting]
   abbreviations  first use of each all-caps abbreviation is next to its full form, e.g. "(RAG)"  [3]
@@ -47,9 +47,12 @@ def main(path: str) -> int:
             if p.text.strip() and not p.text.startswith("Note."):
                 block.append(p.text)
         words = sum(len(t.split()) for t in block)
-        ok = 300 <= words <= 350 and len(block) == 1
+        parts = ("Problem Statement.", "Proposed Solution.", "Technology.", "Implementation Outcomes.")
+        structured = len(block) == 4 and all(t.startswith(h) for t, h in zip(block, parts))
+        ok = 300 <= words <= 350 and (len(block) == 1 or structured)
         problems += not ok
-        print(f"[{'ok' if ok else '!!'}] Abstract: {words} words in {len(block)} paragraph(s) (need 300-350, one)")
+        print(f"[{'ok' if ok else '!!'}] Abstract: {words} words in {len(block)} paragraph(s)"
+              f"{' (structured)' if structured else ''} (need 300-350; one paragraph or four labeled parts)")
     except StopIteration:
         problems += 1
         print("[!!] Abstract heading not found")

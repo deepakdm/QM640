@@ -38,7 +38,7 @@ from dispute_rag.final_analysis import (  # noqa: E402
 from dispute_rag.gold import load_gold  # noqa: E402
 from dispute_rag.refs import CLAUSE_MATCH_MODES  # noqa: E402
 from dispute_rag.splits import paths  # noqa: E402
-from dispute_rag.viz import SERIES, TEXT, TEXT_2, apply_style, finish  # noqa: E402
+from dispute_rag.viz import SERIES, TEXT, TEXT_2, apply_style, disp, finish  # noqa: E402
 
 import matplotlib.pyplot as plt  # noqa: E402
 
@@ -51,7 +51,7 @@ def fig_confusions(cls: dict, out: Path, title_suffix: str) -> None:
     conds = list(cls)
     ncol = 2 if len(conds) > 1 else 1
     nrow = int(np.ceil(len(conds) / ncol))
-    fig, axes = plt.subplots(nrow, ncol, figsize=(7.2, 3.2 * nrow), squeeze=False)
+    fig, axes = plt.subplots(nrow, ncol, figsize=(6.5, 2.9 * nrow), squeeze=False)
     vmax = max(int(cls[c]["confusion_matrix"].to_numpy().max()) for c in conds)
     for ax, c in zip(axes.flat, conds):
         cm = cls[c]["confusion_matrix"]
@@ -61,7 +61,7 @@ def fig_confusions(cls: dict, out: Path, title_suffix: str) -> None:
                     color="white" if v > vmax * 0.55 else TEXT)
         ax.set_xticks(range(cm.shape[1]), [SHORT.get(x, x) for x in cm.columns], rotation=30, ha="right", fontsize=8)
         ax.set_yticks(range(cm.shape[0]), [SHORT.get(x, x) for x in cm.index], fontsize=8)
-        ax.set_title(f"{c}: accuracy {cls[c]['accuracy']:.0%}, macro-F1 {cls[c]['macro_f1']:.2f}", fontsize=9)
+        ax.set_title(f"{disp(c)}: accuracy {cls[c]['accuracy']:.0%}, macro-F1 {cls[c]['macro_f1']:.2f}", fontsize=9)
         ax.grid(False)
         ax.set_xlabel("Predicted", fontsize=8)
         ax.set_ylabel("Gold", fontsize=8)
@@ -85,7 +85,7 @@ def fig_acc_f1(summary: pd.DataFrame, base: dict, out: Path, title_suffix: str) 
     ax.axhline(base["accuracy"] * 100, color=TEXT_2, ls="--", lw=1)
     ax.text(len(conds) - 0.5, base["accuracy"] * 100 + 1.5,
             f"majority baseline {base['accuracy']:.0%}", ha="right", fontsize=8, color=TEXT_2)
-    ax.set_xticks(x, conds)
+    ax.set_xticks(x, [disp(c) for c in conds])
     ax.set_ylim(0, 100)
     ax.set_ylabel("Percent")
     ax.set_title(f"Accuracy and macro-F1 by condition{title_suffix}")
@@ -103,7 +103,7 @@ def fig_clause(sens: dict, out: Path, title_suffix: str) -> None:
     for k, m in enumerate(CLAUSE_MATCH_MODES):
         r = [sens[m]["per_condition"][c]["rate"] * 100 for c in conds]
         ax.bar(x + (k - 1) * w, r, w, color=SERIES[k], label=labels[m])
-    ax.set_xticks(x, conds)
+    ax.set_xticks(x, [disp(c) for c in conds])
     ax.set_ylim(0, 100)
     ax.set_ylabel("Cites a governing clause (%)")
     ax.set_title(f"Correct-clause rate under three matching rules{title_suffix}")
@@ -185,7 +185,7 @@ def main() -> None:
             ax.bar(x + (k - 0.5) * 0.38, y, 0.38, color=SERIES[k], label=lab)
             ax.errorbar(x + (k - 0.5) * 0.38, y, yerr=[y - r["accuracy_lo"] * 100, r["accuracy_hi"] * 100 - y],
                         fmt="none", ecolor=TEXT, capsize=3, lw=1)
-        ax.set_xticks(x, conds)
+        ax.set_xticks(x, [disp(c) for c in conds])
         ax.set_ylim(0, 100)
         ax.set_ylabel("Correct determinations (%)")
         ax.set_title("Accuracy on the development and test sets (95% Wilson CI)")

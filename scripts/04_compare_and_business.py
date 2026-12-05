@@ -30,6 +30,7 @@ from dispute_rag.analysis import (  # noqa: E402
 )
 from dispute_rag.business_model import Assumptions, breakeven_accuracy, cost_per_case, sensitivity, tornado  # noqa: E402
 from dispute_rag.cfpb_cases import load_cases  # noqa: E402
+from dispute_rag.viz import disp  # noqa: E402
 from dispute_rag.gold import load_gold  # noqa: E402
 from dispute_rag.splits import paths  # noqa: E402
 from dispute_rag.viz import CONDITION_COLORS, SERIES, TEXT, TEXT_2, apply_style, finish  # noqa: E402
@@ -88,7 +89,7 @@ def _rate_plot(res, title, fname, ylabel):
         ax.bar(i, r * 100, color=CONDITION_COLORS[c], width=0.6)
         ax.errorbar(i, r * 100, yerr=[[max(0.0, 100 * (r - lo))], [max(0.0, 100 * (hi - r))]], color=TEXT, capsize=4, lw=1)
         ax.text(i, hi * 100 + 2, f"{r:.0%}", ha="center", fontsize=9, color=TEXT)
-    ax.set_xticks(range(len(conds)), conds)
+    ax.set_xticks(range(len(conds)), [disp(c) for c in conds])
     ax.set_ylabel(ylabel)
     ax.set_ylim(0, 105)
     ax.set_title(title)
@@ -142,10 +143,11 @@ recs = pd.concat(recs, ignore_index=True) if recs else pd.DataFrame()
 if not recs.empty:
     ft = recs.groupby(["condition", "category"]).size().unstack(fill_value=0).reindex(order)
     ft.to_csv(reports / "rq4_failure_modes.csv")
+    ft.index = [disp(c) for c in ft.index]
     dom = dominant_failure(recs)
     json.dump(dom, open(reports / "rq4_dominant_failure.json", "w"), indent=2, default=float)
     cats = [c for c in ft.columns if c != "correct"]
-    fig, ax = plt.subplots(figsize=(7, 3.4))
+    fig, ax = plt.subplots(figsize=(6.5, 3.4))
     left = np.zeros(len(ft))
     for i, cat in enumerate(cats):
         ax.barh(ft.index, ft[cat], left=left, color=SERIES[i], label=cat.replace("_", " "),
@@ -187,7 +189,7 @@ for c in order:
         continue
     x = long[long.condition == c]["determination_correct"].mean() * 100
     ax.plot([x], [cost_per_case(x / 100, a)["minutes_saved_pct"] * 100], "o", color=CONDITION_COLORS[c], ms=8)
-    ax.annotate(c, (x, cost_per_case(x / 100, a)["minutes_saved_pct"] * 100), xytext=(5, -12),
+    ax.annotate(disp(c), (x, cost_per_case(x / 100, a)["minutes_saved_pct"] * 100), xytext=(5, -12),
                 textcoords="offset points", fontsize=9, color=TEXT)
 ax.set_xlabel("Assistant determination accuracy (%)")
 ax.set_ylabel("Handling time saved (%)")

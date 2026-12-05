@@ -26,7 +26,7 @@ def apply_style() -> None:
         "xtick.color": TEXT_2, "ytick.color": TEXT_2,
         "axes.spines.top": False, "axes.spines.right": False,
         "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.8, "axes.axisbelow": True,
-        "lines.linewidth": 2, "legend.frameon": False, "savefig.dpi": 200,
+        "lines.linewidth": 2, "legend.frameon": False, "savefig.dpi": 300,
         "savefig.bbox": "tight",
     })
 
@@ -35,3 +35,14 @@ def finish(fig, path) -> None:
     fig.tight_layout()
     fig.savefig(path)
     plt.close(fig)
+
+
+# Display names of the four conditions, used in every figure and in the report. The data files keep the
+# short codes (C0, A, B, C); the report's glossary (Appendix C) maps one to the other. Defined here, not in
+# final_analysis.py, because that module is covered by the protocol lock and must not change.
+DISPLAY = {"C0": "LLM-only", "A": "Dense-512", "B": "Dense-256", "C": "Hybrid-Rerank"}
+
+
+def disp(code: str) -> str:
+    """Display name for a condition code (unknown codes pass through)."""
+    return DISPLAY.get(code, code)

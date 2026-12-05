@@ -31,6 +31,7 @@ from scipy.stats import chi2_contingency  # noqa: E402
 from dispute_rag.analysis import load_per_case  # noqa: E402
 from dispute_rag.cfpb_cases import load_cases  # noqa: E402
 from dispute_rag.final_analysis import ORDER, SHORT  # noqa: E402
+from dispute_rag.viz import disp  # noqa: E402
 from dispute_rag.gold import load_gold  # noqa: E402
 from dispute_rag.splits import paths  # noqa: E402
 from dispute_rag.stats import wilson_ci  # noqa: E402
@@ -64,7 +65,7 @@ def chi2_by_condition(df: pd.DataFrame, group: str, outcome: str) -> dict:
 
 def grouped_bars(tab: pd.DataFrame, group: str, levels: list, labels: list, title: str, ylabel: str,
                  out: Path, conds: list[str]) -> None:
-    fig, ax = plt.subplots(figsize=(6.8, 3.5))
+    fig, ax = plt.subplots(figsize=(6.5, 3.4))
     x = np.arange(len(conds))
     w = 0.8 / len(levels)
     for k, (lev, lab) in enumerate(zip(levels, labels)):
@@ -73,7 +74,7 @@ def grouped_bars(tab: pd.DataFrame, group: str, levels: list, labels: list, titl
         pos = x + (k - (len(levels) - 1) / 2) * w
         ax.bar(pos, y, w, color=SERIES[k], label=f"{lab}")
         ax.errorbar(pos, y, yerr=[y - r["lo"] * 100, r["hi"] * 100 - y], fmt="none", ecolor=TEXT, capsize=2, lw=0.8)
-    ax.set_xticks(x, conds)
+    ax.set_xticks(x, [disp(c) for c in conds])
     ax.set_ylim(0, 100)
     ax.set_ylabel(ylabel)
     ax.set_title(title)

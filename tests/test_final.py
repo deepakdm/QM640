@@ -165,3 +165,12 @@ def test_require_raw_csv_accepts_real_file_and_rejects_lfs_stub(tmp_path):
     with pytest.raises(SystemExit) as e:
         require_raw_csv(tmp_path / "missing.csv")
     assert "data/raw/cfpb/README.md" in str(e.value)
+
+
+def test_condition_display_names_cover_all_codes():
+    from dispute_rag.final_analysis import ORDER
+    from dispute_rag.viz import DISPLAY, disp
+    assert set(DISPLAY) == set(ORDER)
+    assert disp("C0") == "LLM-only" and disp("C") == "Hybrid-Rerank"
+    assert disp("unknown") == "unknown"
+    assert len(set(DISPLAY.values())) == len(DISPLAY)

@@ -1,3 +1,25 @@
+# Changes after mentor feedback (26 Nov 2026)
+
+No result changed: no model call, statistic or label was re-run or edited, and the protocol lock
+still verifies (`python scripts/02b_lock_protocol.py --check` -> Protocol intact). 60 offline tests pass.
+
+| File | What |
+|---|---|
+| `src/dispute_rag/viz.py` | Display names `DISPLAY` / `disp()`: LLM-only (C0), Dense-512 (A), Dense-256 (B), Hybrid-Rerank (C). Figures saved at 300 dpi. Kept out of `final_analysis.py`, which is locked. |
+| `scripts/05_final_analysis.py`, `07_outcome_eda.py`, `04_compare_and_business.py` | Tick labels and titles use the display names; figures drawn at the 6.5 in print width. Data files keep the codes. |
+| `scripts/06_pipeline_diagram.py` | Rewritten. Figure 1 laid out on a 6.5 in canvas (two rows, fonts >= 7.5 pt, 300 dpi); new `fig_architecture.png` with components, integrations, workflow order and implemented (solid) vs proposed (dashed) parts. |
+| `scripts/08_sample_preview.py` | Drawn at print width; six rows; redaction legend in the title. |
+| `scripts/09_report_figures.py` | New. Redraws the funnel, dispute mix, gold-vs-company, driver forest, failure modes and cost figures from saved tables (no dataset, API or model). |
+| `scripts/01b_eda.py` | Figure width 6.5 in, so a re-run with the raw file matches the report. |
+| `report/build_final.py` | Mentor feedback: structured abstract; configuration names; System Architecture section; Gold Labels section; Claude Sonnet 4.6 evidence table and trade-offs; business and technology KPI tables; XXXX defined and quoted as [redacted]; retrieval mathematics, complexity, hyperparameters, edge cases, metric formulas, EDA-to-decision table; Appendices C (glossary), D (gold labelling), E (feedback disposition). Fixed: driver-model reference level (unauthorized transaction, not incorrect amount); redaction share (94% of 290); test draw size 290 in Appendix B. |
+| `report/report_lib.py` | Default figure width 6.5 in. |
+| `report/check_final.py` | Accepts a four-part structured abstract (300-350 words). |
+| `report/toc_pages.py` | New. Reads heading pages from a rendered PDF to fill the table of contents. |
+| `tests/test_final.py` | Test for the display-name mapping. |
+
+Not regenerated here: `outputs/eda_test/fig2_narrative_length.png` needs the raw CFPB file; re-run
+`01b_eda.py` (T8 in the README) on your machine to get the 6.5 in / 300 dpi version.
+
 # Changes for the final report (v7-final, 7 Nov 2026)
 
 Builds on interim-v1 (v6 code). Nothing that produced the interim numbers was changed: every

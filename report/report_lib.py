@@ -250,7 +250,7 @@ class APADoc:
         else:
             spacer = self.doc.add_paragraph(); self._spacing(spacer, line=240, after=120)
 
-    def figure(self, num, title, image: str | Path | None, placeholder: str = "", note=None, width_in=6.0):
+    def figure(self, num, title, image: str | Path | None, placeholder: str = "", note=None, width_in=6.5):
         self.label("Figure", num, title)
         if image and Path(image).exists():
             par = self.doc.add_paragraph(); self._spacing(par, line=240, before=60, after=60)

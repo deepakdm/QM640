@@ -131,7 +131,7 @@ if funnel:
     log.to_csv(out / "cleaning_log.csv", index=False)
     summary["funnel"] = log.to_dict(orient="records")
 
-    fig, ax = plt.subplots(figsize=(7.5, 3.8))
+    fig, ax = plt.subplots(figsize=(6.5, 3.8))
     labels = list(log["description"])
     vals = list(log["rows"].astype(int))
     if sel.get("sampled"):
@@ -183,7 +183,7 @@ if not pool.empty:
         "date_max": str(pool["date_received"].max().date()),
     }
     # Fig 2: narrative length distribution with the 40/600 inclusion limits
-    fig, ax = plt.subplots(figsize=(7.5, 3.4))
+    fig, ax = plt.subplots(figsize=(6.5, 3.4))
     bins = np.logspace(0, np.log10(max(w.max(), 10)), 50)
     ax.hist(w, bins=bins, color=SERIES[0], edgecolor="white", linewidth=0.5)
     ax.set_xscale("log")
@@ -199,7 +199,7 @@ if not pool.empty:
     m = pool.assign(month=pool["date_received"].dt.to_period("M").dt.to_timestamp())
     monthly = m.groupby(["month", "product"]).size().unstack(fill_value=0)
     monthly.to_csv(out / "monthly_volume_by_product.csv")
-    fig, ax = plt.subplots(figsize=(7.5, 3.4))
+    fig, ax = plt.subplots(figsize=(6.5, 3.4))
     order = monthly.sum().sort_values(ascending=False).index
     for i, prod in enumerate(order):
         ax.plot(monthly.index, monthly[prod], color=SERIES[i], label=prod)
@@ -210,7 +210,7 @@ if not pool.empty:
 
     # Fig 4: redaction density
     share = (pool["xxxx_tokens"] / w.clip(lower=1)) * 100
-    fig, ax = plt.subplots(figsize=(7.5, 3.2))
+    fig, ax = plt.subplots(figsize=(6.5, 3.2))
     ax.hist(share.clip(upper=30), bins=30, color=SERIES[0], edgecolor="white", linewidth=0.5)
     ax.set_xlabel("Redacted tokens (XXXX) as % of narrative words (capped at 30%)")
     ax.set_ylabel("Complaints")
@@ -248,7 +248,7 @@ if Path(args.cases).exists():
         b = s["dispute_type"].value_counts(normalize=True)
         mix = pd.DataFrame({"Candidate pool": a, "Study sample": b}).fillna(0).sort_values("Candidate pool")
         mix.to_csv(out / "dispute_type_mix.csv")
-        fig, ax = plt.subplots(figsize=(7.5, 3.8))
+        fig, ax = plt.subplots(figsize=(6.5, 3.8))
         y = np.arange(len(mix))
         ax.barh(y + 0.2, mix["Candidate pool"] * 100, height=0.38, color=SERIES[0], label="Candidate pool")
         ax.barh(y - 0.2, mix["Study sample"] * 100, height=0.38, color=SERIES[1], label="Study sample")
@@ -286,7 +286,7 @@ if Path(args.cases).exists() and gold:
     ct.to_csv(out / "gold_vs_company_response.csv")
     pd.crosstab(g["dispute_type"], g["determination"]).to_csv(out / "gold_by_dispute_type.csv")
 
-    fig, ax = plt.subplots(figsize=(7.5, 3.6))
+    fig, ax = plt.subplots(figsize=(6.5, 3.6))
     im = ax.imshow(ct.to_numpy(), cmap="Blues", aspect="auto")
     ax.set_xticks(range(ct.shape[1]), [c.replace("Closed with ", "") for c in ct.columns], rotation=30, ha="right")
     ax.set_yticks(range(ct.shape[0]), [r.replace("_", " ") for r in ct.index])

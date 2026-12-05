@@ -66,11 +66,16 @@ Locked test set:
 Figures, environment, database and report:
 
 ```bash
-python scripts/06_pipeline_diagram.py      # six-stage pipeline figure
-python scripts/08_sample_preview.py        # preview of sampled complaints
+python scripts/06_pipeline_diagram.py      # six-stage pipeline figure + system architecture figure
+python scripts/08_sample_preview.py --rows 6   # preview of sampled complaints
+python scripts/09_report_figures.py        # print-size report figures redrawn from saved tables (no data, no API)
 python scripts/env_report.py               # CPU / RAM / GPU sentence for the abstract (run on your machine)
 python scripts/00e_build_db.py             # SQLite analysis database (git-ignored, rebuildable)
 cd report && python build_final.py && python check_final.py QM640_Final_Report_DRAFT.docx
+# optional filled table of contents: render to PDF, then
+#   python toc_pages.py QM640_Final_Report_DRAFT.docx QM640_Final_Report_DRAFT.pdf toc.json
+#   python build_final.py --toc toc.json
+python build_slides.py --template ../docs/final_presentation_template.pptx   # final presentation (11 slides)
 ```
 
 Re-running a model step resumes where it stopped. `--score-only` re-scores saved answers without

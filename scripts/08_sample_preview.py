@@ -21,7 +21,7 @@ import pandas as pd  # noqa: E402
 
 from dispute_rag.viz import TEXT, TEXT_2, apply_style  # noqa: E402
 
-PRODUCT = {"Checking or savings account": "Checking/savings", "Prepaid card": "Prepaid card",
+PRODUCT = {"Checking or savings account": "Checking or savings", "Prepaid card": "Prepaid card",
            "Money transfer, virtual currency, or money service": "Money transfer"}
 TYPE = {"unauthorized_transaction": "Unauthorized", "incorrect_amount": "Incorrect amount",
         "error_resolution": "Error resolution"}
@@ -40,7 +40,7 @@ def main() -> None:
     ap.add_argument("--csv", default="data/cases/sample_160.csv")
     ap.add_argument("--rows", type=int, default=8)
     ap.add_argument("--seed", type=int, default=7)
-    ap.add_argument("--words", type=int, default=28, help="narrative words shown per row")
+    ap.add_argument("--words", type=int, default=22, help="narrative words shown per row")
     ap.add_argument("--out", default="outputs/final/fig_sample_preview.png")
     args = ap.parse_args()
     apply_style()
@@ -50,25 +50,26 @@ def main() -> None:
         df["narrative_words"] = df["narrative"].str.split().str.len()
     rows = pick(df, args.rows, args.seed)
 
-    cols = ["Complaint ID", "Received", "Product", "Issue", "Dispute type", "Words", "Narrative (first words)"]
-    widths = [0.085, 0.075, 0.105, 0.165, 0.105, 0.045, 0.42]
-    wraps = [10, 10, 16, 26, 16, 6, 68]
+    # Drawn at the report's 6.5 in print width so the text is not shrunk when placed in Word.
+    cols = ["ID", "Received", "Product", "Dispute type", "Words", "Narrative (first words)"]
+    widths = [0.1, 0.105, 0.13, 0.135, 0.07, 0.46]
+    wraps = [9, 10, 10, 12, 5, 42]
     body = []
     for _, r in rows.iterrows():
         excerpt = " ".join(str(r["narrative"]).split()[: args.words]) + " …"
         body.append([r["complaint_id"], str(r["date_received"])[:10], PRODUCT.get(r["product"], r["product"]),
-                     r["issue"], TYPE.get(r["dispute_type"], r["dispute_type"]), str(int(r["narrative_words"])),
+                     TYPE.get(r["dispute_type"], r["dispute_type"]), str(int(r["narrative_words"])),
                      excerpt])
-    cells = [["\n".join(textwrap.wrap(str(v), w)) or "" for v, w in zip(row, wraps)] for row in body]
+    cells = [["\n".join(textwrap.wrap(str(v), w, break_long_words=False)) or "" for v, w in zip(row, wraps)] for row in body]
     lines = [max(c.count("\n") + 1 for c in row) for row in cells]
 
-    fig_h = 0.55 + 0.17 * sum(lines) + 0.12 * len(cells)
-    fig, ax = plt.subplots(figsize=(13, fig_h))
+    fig_h = 0.55 + 0.15 * sum(lines) + 0.1 * len(cells)
+    fig, ax = plt.subplots(figsize=(6.5, fig_h))
     fig.subplots_adjust(left=0.01, right=0.99)
     ax.axis("off")
     tab = ax.table(cellText=cells, colLabels=cols, colWidths=widths, loc="upper center", cellLoc="left")
     tab.auto_set_font_size(False)
-    tab.set_fontsize(7.2)
+    tab.set_fontsize(7.5)
     unit = 1.0 / (sum(lines) + len(cells) + 1.6)
     for (i, _j), cell in tab.get_celld().items():
         cell.PAD = 0.02
@@ -82,13 +83,13 @@ def main() -> None:
             cell.set_height(unit * (lines[i - 1] + 1))
             cell.set_text_props(color=TEXT, va="center")
     src = Path(args.csv).name
-    ax.set_title(f"Sample of {len(rows)} complaints from {src} (n = {len(df)}); CFPB redactions shown as XXXX",
-                 loc="left", fontsize=10, fontweight="bold", color=TEXT)
-    fig.text(0.01, 0.005, "Source: CFPB Consumer Complaint Database narratives archive. Excerpt truncated; "
-             "full text in the sample file.", fontsize=7, color=TEXT_2)
+    ax.set_title(f"{len(rows)} complaints from {src} (n = {len(df)}); XXXX = CFPB privacy redaction",
+                 loc="left", fontsize=9, fontweight="bold", color=TEXT)
+    fig.text(0.01, 0.005, "Source: CFPB Consumer Complaint Database. Excerpts truncated; full text in the sample file.",
+             fontsize=7, color=TEXT_2)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=200, bbox_inches="tight")
+    fig.savefig(out, dpi=300, bbox_inches="tight")
     plt.close(fig)
     print(f"Wrote {out} ({len(rows)} rows)")
 
