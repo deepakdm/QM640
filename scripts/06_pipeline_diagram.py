@@ -75,7 +75,7 @@ STAGES = [
     ("1  Data", "data", False, ["CFPB complaint export", "(1,610,649 rows, local CSV)", "Regulation E and",
                                 "Supplement I (eCFR)"]),
     ("2  Preprocessing", "auto", False, ["3 Reg E products, 3 dispute", "types, 40-600 words,",
-                                         "de-duplication, XXXX kept;", "seeded dev / test split"]),
+                                         "de-duplication, redactions kept;", "seeded dev / test split"]),
     ("3  EDA", "auto", False, ["Cleaning funnel, length,", "redaction, type mix,", "gold vs company response",
                                "-> design decisions"]),
     ("4  Feature engineering", "auto", False, ["Query = narrative + issue", "(company response withheld);",

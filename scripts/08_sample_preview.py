@@ -4,7 +4,7 @@
     python scripts/08_sample_preview.py --csv data/cases/test/sample_test.csv --out outputs/final/fig_sample_preview_test.png
 
 Shows real rows from the sample file: ID, date, product, issue, dispute type, word count and the
-first words of the narrative (redactions shown as the CFPB published them, XXXX). Rows are chosen
+first words of the narrative. CFPB redaction tokens (XXXX, XX/XX/year) are shown as [redacted], the convention the report uses when quoting complaints; the data files keep the tokens as published. Rows are chosen
 with a fixed seed, at least one per dispute type.
 """
 from __future__ import annotations
@@ -25,6 +25,13 @@ PRODUCT = {"Checking or savings account": "Checking or savings", "Prepaid card":
            "Money transfer, virtual currency, or money service": "Money transfer"}
 TYPE = {"unauthorized_transaction": "Unauthorized", "incorrect_amount": "Incorrect amount",
         "error_resolution": "Error resolution"}
+
+
+def redact_label(text: str) -> str:
+    """Show CFPB redaction tokens (XXXX, XX/XX/XXXX, XX/XX/2025) as one '[redacted]' per run of tokens."""
+    import re
+    text = re.sub(r"<?\bX{2}/X{2}/(?:X{4}|year|\d{4})>?", "XXXX", text)
+    return re.sub(r"\bX{2,}\b(?:[\s,]*\bX{2,}\b)*", "[redacted]", text)
 
 
 def pick(df: pd.DataFrame, n: int, seed: int) -> pd.DataFrame:
@@ -56,7 +63,7 @@ def main() -> None:
     wraps = [9, 10, 10, 12, 5, 42]
     body = []
     for _, r in rows.iterrows():
-        excerpt = " ".join(str(r["narrative"]).split()[: args.words]) + " …"
+        excerpt = redact_label(" ".join(str(r["narrative"]).split()[: args.words])) + " …"
         body.append([r["complaint_id"], str(r["date_received"])[:10], PRODUCT.get(r["product"], r["product"]),
                      TYPE.get(r["dispute_type"], r["dispute_type"]), str(int(r["narrative_words"])),
                      excerpt])
@@ -83,7 +90,7 @@ def main() -> None:
             cell.set_height(unit * (lines[i - 1] + 1))
             cell.set_text_props(color=TEXT, va="center")
     src = Path(args.csv).name
-    ax.set_title(f"{len(rows)} complaints from {src} (n = {len(df)}); XXXX = CFPB privacy redaction",
+    ax.set_title(f"{len(rows)} complaints from {src} (n = {len(df)}); [redacted] = CFPB privacy redaction",
                  loc="left", fontsize=9, fontweight="bold", color=TEXT)
     fig.text(0.01, 0.005, "Source: CFPB Consumer Complaint Database. Excerpts truncated; full text in the sample file.",
              fontsize=7, color=TEXT_2)
